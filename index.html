@@ -383,6 +383,51 @@
       font-size: 0.8rem;
     }
 
+    .method-details {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+
+    .method-details summary {
+      display: flex;
+      min-height: 44px;
+      padding: 9px 10px;
+      align-items: center;
+      color: var(--primary-dark);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .method-details[open] summary {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .method-list {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr);
+      gap: 8px 10px;
+      margin: 0;
+      padding: 12px;
+      font-size: 0.8rem;
+    }
+
+    .method-list dt {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .method-list dd {
+      margin: 0;
+    }
+
+    .method-source {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
     .number {
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -560,6 +605,15 @@
         margin-bottom: 3px;
       }
 
+      .method-list {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+
+      .method-list dt:not(:first-child) {
+        margin-top: 6px;
+      }
+
       td:last-child {
         border-bottom: 0;
       }
@@ -615,7 +669,7 @@
     </header>
 
     <p class="warning">
-      <strong>注意：</strong>教育・臨床推論支援用です。単独で診断を確定するものではありません。問診、神経学的所見、画像、診断ブロックなどと合わせて解釈してください。
+      <strong>注意：</strong>医療従事者向けの教育・臨床推論支援用です。掲載する検査方法は要約であり、自己検査を推奨するものではありません。単独で診断を確定せず、問診、神経学的所見、画像、診断ブロックなどと合わせて解釈してください。
     </p>
 
     <noscript>
@@ -746,6 +800,11 @@
           <li>Han CS, et al. Low back pain of disc, sacroiliac joint, or facet joint origin: a diagnostic accuracy systematic review. 2023. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10121397/" rel="noopener noreferrer">Full text</a></li>
           <li>Suzuki H, et al. Diagnosis and Characters of Non-Specific Low Back Pain in Japan. PLoS One. 2016. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0160454" rel="noopener noreferrer">Full text</a></li>
           <li>Laslett M, et al. Centralization as a predictor of provocation discography results. Spine J. 2005. <a href="https://pubmed.ncbi.nlm.nih.gov/15996606/" rel="noopener noreferrer">PubMed</a></li>
+          <li>Laslett M. Evidence-Based Diagnosis and Treatment of the Painful Sacroiliac Joint. J Man Manip Ther. 2008. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2582421/" rel="noopener noreferrer">Full text</a></li>
+          <li>May S, et al. End range procedures used to achieve centralization in people with low back pain. J Man Manip Ther. 2018. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5810771/" rel="noopener noreferrer">Full text</a></li>
+          <li>Ravenna MM, et al. Inter-rater reliability of examiners performing the Prone Instability Test. Arch Phys Med Rehabil. 2011. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3104326/" rel="noopener noreferrer">Full text</a></li>
+          <li>The Essence of Clinical Practice Guidelines for Lumbar Disc Herniation, 2021: Diagnosis. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9381081/" rel="noopener noreferrer">Full text</a></li>
+          <li>Berry JA, et al. Lumbar radicular pain. BJA Education. 2022. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9402780/" rel="noopener noreferrer">Full text</a></li>
         </ol>
       </div>
     </details>
@@ -809,6 +868,13 @@
         role: "out",
         roleLabel: "陰性で除外補助",
         note: "単独陽性による確定ではなく、陰性時の除外に有用。後年のメタ解析では確実性が低い点に注意。",
+        method: {
+          position: "仰臥位、側臥位、腹臥位を検査ごとに使い分ける。",
+          steps: "Distraction、Thigh thrust、Compression、Sacral thrustを同一セッションで行い、それぞれで普段の疼痛が再現するか記録する。",
+          positive: "4検査中2つ以上で、患者が認識できる普段の仙腸関節周辺痛が再現される。",
+          caution: "単なる圧迫感や伸張感は陽性に含めない。各構成検査の手順は個別項目を参照。",
+          source: "Laslett et al. 2005; Laslett 2008"
+        },
         reference: "Laslett et al. 2005; Stuber 2007"
       },
       {
@@ -824,6 +890,13 @@
         role: "both",
         roleLabel: "両方向の補助",
         note: "感度・特異度は良好だが、後年のメタ解析ではrule-in能力は限定的と評価されている。",
+        method: {
+          position: "仰臥位、側臥位、腹臥位を検査ごとに使い分ける。",
+          steps: "Distraction、Thigh thrust、Compression、Sacral thrust、Gaenslenを順に行い、普段の疼痛再現を各検査で記録する。",
+          positive: "5検査中3つ以上で、患者が認識できる普段の仙腸関節周辺痛が再現される。",
+          caution: "検査順序よりも、同じ症状が再現されたかを統一して判定する。単独で確定診断にはしない。",
+          source: "Laslett et al. 2003; Laslett 2008"
+        },
         reference: "Laslett et al. 2003; Stuber 2007"
       },
       {
@@ -839,6 +912,13 @@
         role: "out",
         roleLabel: "陰性で除外補助",
         note: "単独では偽陽性が多い。陰性は一定の除外材料になる。",
+        method: {
+          position: "仰臥位。検査側の股関節と膝関節を約90°屈曲する。",
+          steps: "仙骨を支持し、大腿骨長軸に沿って後方へ段階的な力を加え、仙腸関節に前後方向の剪断力を生じさせる。",
+          positive: "仙腸関節付近に、患者が認識できる普段の疼痛が再現される。",
+          caution: "股・膝関節由来の痛みと区別し、力は低負荷から徐々に加える。",
+          source: "Laslett 2008; SIJ pain provocation literature"
+        },
         reference: "Laslett et al. 2005; Stuber 2007"
       },
       {
@@ -854,6 +934,13 @@
         role: "both",
         roleLabel: "両方向の補助",
         note: "特異度は比較的高いが、単独確定には不足する。",
+        method: {
+          position: "仰臥位。骨盤を水平にして両下肢を楽に伸ばす。",
+          steps: "両側の上前腸骨棘に手を置き、後外側方向へゆっくり圧を加えて仙腸関節前面を離開する。",
+          positive: "仙腸関節付近に、患者が認識できる普段の疼痛が再現される。",
+          caution: "腹部・骨盤手術後、骨折疑い、妊娠などでは負荷量と適応を個別判断する。",
+          source: "Laslett 2008"
+        },
         reference: "Laslett et al. 2005; Stuber 2007"
       },
       {
@@ -869,6 +956,13 @@
         role: "both",
         roleLabel: "両方向の補助",
         note: "単独の診断力は小さく、クラスターの一部として解釈する。",
+        method: {
+          position: "側臥位。検査したい側を上にし、股・膝関節を軽く屈曲して安定させる。",
+          steps: "上側の腸骨稜に両手を当て、床方向へ段階的に圧を加えて左右の腸骨を近づける。",
+          positive: "仙腸関節付近に、患者が認識できる普段の疼痛が再現される。",
+          caution: "大転子部痛や側臥位そのものによる痛みと区別する。",
+          source: "Laslett 2008; SIJ provocation guidelines"
+        },
         reference: "Laslett et al. 2005; Stuber 2007"
       },
       {
@@ -884,6 +978,13 @@
         role: "both",
         roleLabel: "両方向の補助",
         note: "単独よりクラスターの一部として使用する。",
+        method: {
+          position: "腹臥位。腰椎と骨盤をできるだけ中間位にする。",
+          steps: "仙骨中央部に手を重ね、前方へ向けて垂直な圧を段階的に加え、仙腸関節へ剪断力を生じさせる。",
+          positive: "仙腸関節付近に、患者が認識できる普段の疼痛が再現される。",
+          caution: "腰椎伸展痛や仙骨表面の圧痛だけで陽性としない。",
+          source: "Laslett 2008"
+        },
         reference: "Laslett et al. 2005; Stuber 2007"
       },
       {
@@ -899,6 +1000,13 @@
         role: "weak",
         roleLabel: "単独では弱い",
         note: "左右や研究により値が変動する。単独診断には不向き。",
+        method: {
+          position: "仰臥位で殿部をベッド端に寄せる。一側股関節を十分に屈曲し、反対側下肢をベッド外へ下垂させる。",
+          steps: "屈曲側股関節を体幹へ保持しながら、下垂側の大腿へ伸展方向の力を加え、骨盤へ回旋ストレスを与える。",
+          positive: "仙腸関節付近で、患者が認識できる普段の疼痛が再現される。",
+          caution: "股関節前面痛、腰椎痛、筋の伸張痛と区別する。両側を比較する。",
+          source: "Laslett 2008; SIJ provocation guidelines"
+        },
         reference: "Laslett et al. 2005; Stuber 2007"
       },
       {
@@ -914,6 +1022,13 @@
         role: "weak",
         roleLabel: "単独では弱い",
         note: "研究間の幅が大きく、陽性・陰性とも決め手にならない。",
+        method: {
+          position: "立位または座位。転倒しないよう検者が体幹を支持する。",
+          steps: "腰椎を伸展し、検査側へ側屈・回旋を組み合わせる。必要に応じて軽い軸圧または終末域の過圧を加える。",
+          positive: "検査側腰部に患者が認識できる局所痛が再現される。下肢への放散痛は神経根刺激を疑う。",
+          caution: "研究ごとに手技と陽性定義が異なるため、本ページでは代表的手順を示す。単独で椎間関節痛を確定しない。",
+          source: "Stuber et al. 2014"
+        },
         reference: "Stuber et al. 2014"
       },
       {
@@ -929,6 +1044,13 @@
         role: "in",
         roleLabel: "陽性で確定補助",
         note: "数値は高めだが、基準診断が二重診断ブロックではなく、検証バイアスに注意。",
+        method: {
+          position: "立位または座位。検者が体幹を支持する。",
+          steps: "腰椎伸展に検査側への側屈・回旋を加え、症状を確認する。負荷はゆっくり段階的に行う。",
+          positive: "検査側の限局した腰痛が再現される。下肢放散痛は別の病態を考慮する。",
+          caution: "Yamaguchi研究と一般的Kemp testで手技定義が完全に同一とは限らない。研究値を他の手技へそのまま外挿しない。",
+          source: "Suzuki et al. 2016; Stuber et al. 2014"
+        },
         reference: "Suzuki et al. 2016"
       },
       {
@@ -944,6 +1066,13 @@
         role: "in",
         roleLabel: "陽性で確定補助",
         note: "高特異度で陽性時は示唆的。ただし基準診断の限界から単独確定には使わない。",
+        method: {
+          position: "腹臥位または安定した立位。腰部を露出し、左右差を比較できるようにする。",
+          steps: "棘突起外側の椎間関節周辺を各高位で軽く触診し、圧を段階的に増やして最も限局した圧痛点を確認する。",
+          positive: "一点に限局した圧痛で、患者が認識できる普段の腰痛が再現される。",
+          caution: "触診位置と圧の強さを統一する。解剖学的位置だけで疼痛源を確定せず、研究独自の分類である点に注意。",
+          source: "Suzuki et al. 2016"
+        },
         reference: "Suzuki et al. 2016"
       },
       {
@@ -959,6 +1088,13 @@
         role: "out",
         roleLabel: "陰性で除外補助",
         note: "診断力は限定的。",
+        method: {
+          position: "腹臥位。傍脊柱筋を弛緩させる。",
+          steps: "腰椎各高位の傍脊柱筋部を左右同じ圧で系統的に触診し、限局した圧痛点と症状再現を確認する。",
+          positive: "傍脊柱筋部の一点で、患者が認識できる普段の腰痛が再現される。",
+          caution: "筋性圧痛と椎間関節由来痛は重なり得る。圧痛の有無だけで病変部位を確定しない。",
+          source: "Suzuki et al. 2016"
+        },
         reference: "Suzuki et al. 2016"
       },
       {
@@ -974,6 +1110,13 @@
         role: "in",
         roleLabel: "陽性で確定補助",
         note: "2023年レビューのpooled LR+は3.06、LR−は0.66。陰性だけでは除外できない。",
+        method: {
+          position: "立位、座位、腹臥位など、症状と安全性に応じた姿勢を選ぶ。検査前に最遠位の症状部位を記録する。",
+          steps: "腰椎の屈曲、伸展、側方移動などを終末域まで反復、または一定時間保持し、各方向で症状分布の変化を確認する。",
+          positive: "殿部・下肢などの遠位症状が減少または消失し、脊柱中央に近い位置へ移動する状態が持続する。",
+          caution: "単なる痛みの軽減と中央化を区別する。進行する末梢化、新規筋力低下、膀胱直腸障害などがあれば中止して評価する。",
+          source: "MDT repeated-movement literature; Laslett et al. 2005"
+        },
         reference: "Laslett et al. 2005; Han et al. 2023"
       },
       {
@@ -989,6 +1132,13 @@
         role: "out",
         roleLabel: "陰性で除外補助",
         note: "高感度・低特異度。陰性は除外補助だが、陽性単独では確定できない。",
+        method: {
+          position: "仰臥位。骨盤を中間位にし、検査側の膝を伸展して下肢をリラックスさせる。",
+          steps: "踵を支持し、膝伸展を保ったまま股関節をゆっくり屈曲する。症状の部位・性質と出現角度を記録する。",
+          positive: "概ね30〜70°の範囲で、普段の神経根性下肢痛が再現される。腰痛のみ、または大腿後面の伸張感だけは陽性としない。",
+          caution: "角度だけで判定しない。股関節疾患、ハムストリングス短縮、末梢神経病変との鑑別が必要。",
+          source: "Lumbar disc herniation guideline 2021; radicular pain reviews"
+        },
         reference: "Deville et al. systematic review"
       },
       {
@@ -1004,6 +1154,13 @@
         role: "in",
         roleLabel: "陽性で確定補助",
         note: "低感度・高特異度。陽性は確定補助、陰性は除外に向かない。",
+        method: {
+          position: "仰臥位。症状のない側、または症状の軽い側の膝を伸展する。",
+          steps: "SLRと同じ方法で反対側の下肢をゆっくり挙上し、患側症状の変化を確認する。",
+          positive: "挙上していない患側下肢に、患者が認識できる神経根性疼痛が再現される。",
+          caution: "挙上側の筋伸張感は陽性ではない。感度が低いため陰性でも椎間板ヘルニアを除外できない。",
+          source: "Lumbar disc herniation guideline 2021; radicular pain reviews"
+        },
         reference: "Deville et al. systematic review"
       },
       {
@@ -1019,6 +1176,13 @@
         role: "weak",
         roleLabel: "単独では弱い",
         note: "基準が統一されておらず、病理解剖学的な確定診断には用いない。治療反応予測の補助所見。",
+        method: {
+          position: "腹臥位で体幹をベッド上に置き、股関節をベッド端で屈曲して両足を床または台につける。",
+          steps: "傍脊柱筋が弛緩した状態で腰椎各分節へ後方から前方へ圧を加え、疼痛分節を特定する。次に両下肢をわずかに持ち上げて腰背筋を収縮させ、同じ分節へ再度圧を加える。",
+          positive: "弛緩位で生じた疼痛が、下肢挙上・筋収縮位で明らかに軽減または消失する。",
+          caution: "同じ分節と同程度の圧で比較する。検者間信頼性に限界があり、病理解剖学的な不安定性の確定検査ではない。",
+          source: "Prone Instability Test reliability study, 2011"
+        },
         reference: "Cook et al.; Rabin et al."
       },
       {
@@ -1034,6 +1198,13 @@
         role: "out",
         roleLabel: "陰性で除外補助",
         note: "単独診断力は弱く、他疾患除外後の補助所見。",
+        method: {
+          position: "腹臥位。腰部の傍脊柱筋を十分に弛緩させる。",
+          steps: "傍脊柱部を頭側から尾側へ左右同じ圧で系統的に触診し、圧痛範囲と普段の症状再現を記録する。",
+          positive: "傍脊柱部の圧迫で、患者が認識できる普段の筋・筋膜性腰痛が再現される。",
+          caution: "圧痛は主観的で診断特異性が低い。神経学的所見、骨折・感染・腫瘍などの警告所見、他の腰痛源を先に評価する。",
+          source: "Suzuki et al. 2016"
+        },
         reference: "Suzuki et al. 2016"
       }
     ];
@@ -1048,6 +1219,21 @@
 
     function formatNumber(value) {
       return Number.isInteger(value) ? String(value) : value.toFixed(1);
+    }
+
+    function renderMethod(method) {
+      return `
+        <details class="method-details">
+          <summary>検査方法を見る</summary>
+          <dl class="method-list">
+            <dt>開始肢位</dt><dd>${method.position}</dd>
+            <dt>手順</dt><dd>${method.steps}</dd>
+            <dt>陽性基準</dt><dd>${method.positive}</dd>
+            <dt>注意点</dt><dd>${method.caution}</dd>
+            <dt>方法参考</dt><dd class="method-source">${method.source}</dd>
+          </dl>
+        </details>
+      `;
     }
 
     function clamp(value, minimum, maximum) {
@@ -1177,6 +1363,7 @@
             <td data-label="検査">
               <span class="test-name">${test.name}</span>
               ${test.detail ? `<span class="test-detail">${test.detail}</span>` : ""}
+              ${renderMethod(test.method)}
             </td>
             <td data-label="対象">${test.target}</td>
             <td data-label="感度 / 特異度" class="number">${formatNumber(test.sensitivity)}% / ${formatNumber(test.specificity)}%</td>
