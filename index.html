@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173a63">
+  <meta name="description" content="腰痛関連の理学療法検査について、尤度比から検査後確率を計算するFaganノモグラムです。">
+  <title>腰痛関連検査｜診断精度とFaganノモグラム</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #172033;
+      --muted: #5c667a;
+      --line: #d8dfeb;
+      --primary: #1d4ed8;
+      --primary-dark: #173a63;
+      --success: #15803d;
+      --warning: #a65308;
+      --danger: #b91c1c;
+      --focus: #f59e0b;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgb(23 32 51 / 8%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+      line-height: 1.65;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    select,
+    input[type="number"],
+    input[type="text"] {
+      min-height: 44px;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    a {
+      color: var(--primary);
+      text-underline-offset: 0.18em;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    .hero {
+      padding: clamp(22px, 5vw, 42px);
+      overflow: hidden;
+      background: linear-gradient(135deg, #173a63, #1d4ed8);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      opacity: 0.82;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      max-width: 850px;
+      margin: 0;
+      font-size: clamp(1.7rem, 5vw, 2.8rem);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+
+    .hero p:last-child {
+      max-width: 850px;
+      margin: 14px 0 0;
+      color: rgb(255 255 255 / 86%);
+    }
+
+    .warning {
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 5px solid var(--warning);
+      border-radius: 10px;
+      color: #7c2d12;
+      font-size: 0.9rem;
+    }
+
+    .panel {
+      margin-top: 18px;
+      padding: clamp(16px, 3vw, 24px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-heading {
+      display: flex;
+      gap: 16px;
+      align-items: start;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      line-height: 1.35;
+    }
+
+    .panel-heading p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .button {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .button:hover {
+      border-color: #9aa8bc;
+      background: var(--surface-soft);
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .form-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field > label,
+    .field > .field-label {
+      font-weight: 750;
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #b9c3d2;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preset-row button,
+    .result-toggle button {
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .preset-row button:hover,
+    .result-toggle button:hover {
+      background: var(--surface-soft);
+    }
+
+    .result-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .result-toggle button[aria-pressed="true"] {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .helper {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .custom-fields {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .custom-fields[hidden] {
+      display: none;
+    }
+
+    .lr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .result {
+      padding: 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+    }
+
+    .result-label {
+      color: #1e3a8a;
+      font-size: 0.85rem;
+      font-weight: 750;
+    }
+
+    .result-value {
+      margin-top: 2px;
+      color: #172554;
+      font-size: clamp(2rem, 7vw, 3rem);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .result-meta {
+      margin: 6px 0 0;
+      color: #334155;
+      font-size: 0.88rem;
+    }
+
+    .nomogram-wrap {
+      min-width: 0;
+    }
+
+    .nomogram {
+      display: block;
+      width: 100%;
+      min-height: 360px;
+      background: #fbfdff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .nomogram-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 940px;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e8edf4;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #eef4ff;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover td {
+      background: #fafcff;
+    }
+
+    .test-name {
+      display: block;
+      font-weight: 800;
+    }
+
+    .test-detail {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .number {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-in {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .badge-out {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .badge-both {
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .badge-weak {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    details {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    summary {
+      min-height: 48px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .details-body {
+      padding: 0 16px 16px;
+    }
+
+    .details-body p,
+    .details-body li {
+      color: #334155;
+    }
+
+    .source-list {
+      padding-left: 1.4rem;
+    }
+
+    .source-list li + li {
+      margin-top: 10px;
+    }
+
+    footer {
+      padding: 20px 0 4px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .noscript {
+      margin: 16px 0;
+      padding: 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      color: #991b1b;
+    }
+
+    @media (max-width: 820px) {
+      .calculator {
+        grid-template-columns: 1fr;
+      }
+
+      .nomogram {
+        min-height: 320px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .shell {
+        padding-right: max(12px, env(safe-area-inset-right));
+        padding-left: max(12px, env(safe-area-inset-left));
+      }
+
+      .hero {
+        border-radius: 14px;
+      }
+
+      .panel-heading {
+        display: block;
+      }
+
+      .panel-heading .button {
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      .table-wrap {
+        overflow: visible;
+        border: 0;
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      table {
+        min-width: 0;
+      }
+
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      tbody {
+        display: grid;
+        gap: 12px;
+      }
+
+      tbody tr {
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      td {
+        display: grid;
+        grid-template-columns: minmax(88px, 34%) 1fr;
+        gap: 10px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #e8edf4;
+      }
+
+      td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 0.76rem;
+        font-weight: 800;
+      }
+
+      td:first-child {
+        display: block;
+        padding: 14px 12px 10px;
+        background: #f8fafc;
+      }
+
+      td:first-child::before {
+        display: block;
+        margin-bottom: 3px;
+      }
+
+      td:last-child {
+        border-bottom: 0;
+      }
+
+      tbody tr:hover td {
+        background: inherit;
+      }
+
+      tbody tr:hover td:first-child {
+        background: #f8fafc;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .shell {
+        width: auto;
+        padding: 0;
+      }
+
+      .hero,
+      .panel,
+      details {
+        box-shadow: none;
+      }
+
+      .print-button,
+      .preset-row {
+        display: none;
+      }
+
+      details {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">CLINICAL DECISION SUPPORT</p>
+      <h1>腰痛関連検査の診断精度とFaganノモグラム</h1>
+      <p>検査の尤度比と検査前確率から検査後確率を計算し、検査の使いどころを一覧できます。</p>
+    </header>
+
+    <p class="warning">
+      <strong>注意：</strong>教育・臨床推論支援用です。単独で診断を確定するものではありません。問診、神経学的所見、画像、診断ブロックなどと合わせて解釈してください。
+    </p>
+
+    <noscript>
+      <p class="noscript">このページの計算機と検査一覧にはJavaScriptが必要です。Safariなどのブラウザで開いてください。</p>
+    </noscript>
+
+    <section class="panel" aria-labelledby="calculator-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="calculator-title">検査後確率を計算</h2>
+          <p>対象領域を選ぶと、計算機と下の検査一覧が同時に切り替わります。</p>
+        </div>
+        <button class="button print-button" id="printButton" type="button">印刷 / PDF保存</button>
+      </div>
+
+      <div class="calculator">
+        <form class="form-stack" id="calculatorForm">
+          <div class="field">
+            <label for="conditionSelect">対象領域</label>
+            <select id="conditionSelect"></select>
+          </div>
+
+          <div class="field">
+            <label for="testSelect">検査</label>
+            <select id="testSelect"></select>
+          </div>
+
+          <div class="custom-fields" id="customFields" hidden>
+            <div class="field">
+              <label for="customTestName">検査名</label>
+              <input id="customTestName" type="text" value="任意の検査" autocomplete="off">
+            </div>
+            <div class="lr-grid">
+              <div class="field">
+                <label for="customLrp">LR+</label>
+                <input id="customLrp" type="number" min="0.01" max="1000" step="0.01" value="2.00" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="customLrn">LR−</label>
+                <input id="customLrn" type="number" min="0.01" max="1000" step="0.01" value="0.50" inputmode="decimal">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="resultLabel">検査結果</span>
+            <div class="result-toggle" role="group" aria-labelledby="resultLabel">
+              <button id="positiveButton" type="button" aria-pressed="true">陽性（LR+）</button>
+              <button id="negativeButton" type="button" aria-pressed="false">陰性（LR−）</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pretestRange">検査前確率</label>
+            <div class="range-row">
+              <input id="pretestRange" type="range" min="1" max="99" step="1" value="20">
+              <input id="pretestNumber" type="number" min="1" max="99" step="1" value="20" inputmode="numeric" aria-label="検査前確率（パーセント）">
+            </div>
+            <div class="preset-row" aria-label="検査前確率のプリセット">
+              <button type="button" data-preset="low">低め</button>
+              <button type="button" data-preset="default">代表値</button>
+              <button type="button" data-preset="high">高め</button>
+            </div>
+            <p class="helper" id="prevalenceHelp"></p>
+          </div>
+
+          <output class="result" id="resultOutput" aria-live="polite">
+            <span class="result-label">検査後確率</span>
+            <span class="result-value" id="posttestProbability">—</span>
+            <span class="result-meta" id="resultMeta"></span>
+          </output>
+        </form>
+
+        <div class="nomogram-wrap">
+          <svg class="nomogram" id="faganSvg" viewBox="0 0 700 440" role="img" aria-labelledby="nomogramTitle nomogramDescription">
+            <title id="nomogramTitle">Faganノモグラム</title>
+            <desc id="nomogramDescription">検査前確率、尤度比、検査後確率を結ぶ図</desc>
+          </svg>
+          <p class="nomogram-note">計算式：検査前オッズ × 尤度比 ＝ 検査後オッズ。複数検査を単純に掛け合わせる場合は、検査間の独立性に注意してください。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="table-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="table-title">検査精度一覧</h2>
+          <p id="tableSummary"></p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">検査</th>
+              <th scope="col">対象</th>
+              <th scope="col">感度 / 特異度</th>
+              <th scope="col">LR+ / LR−</th>
+              <th scope="col">主な用途</th>
+              <th scope="col">解釈・出典</th>
+            </tr>
+          </thead>
+          <tbody id="testTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details>
+      <summary>臨床での読み方</summary>
+      <div class="details-body">
+        <ul>
+          <li><strong>仙腸関節：</strong>単独検査より、Distraction、Thigh thrust、Compression、Sacral thrustなどの疼痛誘発クラスターとして解釈します。</li>
+          <li><strong>腰椎椎間関節：</strong>Kemp testなどの身体診察だけで確定せず、病歴や他の原因の除外と組み合わせます。</li>
+          <li><strong>椎間板性腰痛：</strong>Centralization陽性は椎間板由来をある程度支持しますが、陰性だけでは否定できません。</li>
+          <li><strong>神経根症状：</strong>SLRは陰性時の除外補助、Crossed SLRは陽性時の確定補助として役割が異なります。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>主要文献と有病率の目安</summary>
+      <div class="details-body">
+        <p>検査前確率は診療環境、紹介経路、対象基準で大きく変わります。プリセット値は一般人口の有病率ではなく、選択された臨床集団で報告された範囲を参考にした目安です。</p>
+        <ol class="source-list">
+          <li>Saueressig T, et al. Diagnostic Accuracy of Clusters of Pain Provocation Tests for Detecting Sacroiliac Joint Pain. JOSPT. 2021. <a href="https://pubmed.ncbi.nlm.nih.gov/34210160/" rel="noopener noreferrer">PubMed</a></li>
+          <li>Stuber KJ. Specificity, sensitivity, and predictive values of clinical tests of the sacroiliac joint. J Can Chiropr Assoc. 2007. <a href="https://pubmed.ncbi.nlm.nih.gov/17657289/" rel="noopener noreferrer">PubMed</a></li>
+          <li>Stuber K, et al. The diagnostic accuracy of the Kemp's test: a systematic review. J Can Chiropr Assoc. 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/25202153/" rel="noopener noreferrer">PubMed</a></li>
+          <li>Han CS, et al. Low back pain of disc, sacroiliac joint, or facet joint origin: a diagnostic accuracy systematic review. 2023. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10121397/" rel="noopener noreferrer">Full text</a></li>
+          <li>Suzuki H, et al. Diagnosis and Characters of Non-Specific Low Back Pain in Japan. PLoS One. 2016. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0160454" rel="noopener noreferrer">Full text</a></li>
+          <li>Laslett M, et al. Centralization as a predictor of provocation discography results. Spine J. 2005. <a href="https://pubmed.ncbi.nlm.nih.gov/15996606/" rel="noopener noreferrer">PubMed</a></li>
+        </ol>
+      </div>
+    </details>
+
+    <footer>最終更新：2026年7月25日｜端末内で計算し、入力値は送信しません。</footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const conditions = [
+      {
+        id: "sij",
+        label: "仙腸関節由来痛",
+        prevalence: { low: 10, default: 20, high: 27 },
+        prevalenceText: "選択された慢性腰痛集団で約10〜27%を目安"
+      },
+      {
+        id: "facet",
+        label: "腰椎椎間関節由来痛",
+        prevalence: { low: 25, default: 35, high: 45 },
+        prevalenceText: "診断ブロックを基準にした集団で約25〜45%を目安"
+      },
+      {
+        id: "disc",
+        label: "椎間板性腰痛",
+        prevalence: { low: 26, default: 34, high: 42 },
+        prevalenceText: "選択された慢性腰痛集団で約26〜42%を目安"
+      },
+      {
+        id: "radicular",
+        label: "神経根症状・椎間板ヘルニア",
+        prevalence: { low: 2, default: 5, high: 10 },
+        prevalenceText: "一般診療での目安として2〜10%"
+      },
+      {
+        id: "instability",
+        label: "腰椎分節性不安定性",
+        prevalence: { low: 10, default: 20, high: 30 },
+        prevalenceText: "確立した有病率が乏しいため、臨床推定値を入力"
+      },
+      {
+        id: "myofascial",
+        label: "筋・筋膜性腰痛",
+        prevalence: { low: 10, default: 20, high: 30 },
+        prevalenceText: "確立した有病率が乏しいため、臨床推定値を入力"
+      }
+    ];
+
+    const tests = [
+      {
+        id: "sij-laslett-4",
+        condition: "sij",
+        name: "Laslett 4項目クラスター（2/4以上陽性）",
+        detail: "Distraction / Thigh thrust / Compression / Sacral thrust",
+        target: "SIJ由来痛（関節内注射を基準）",
+        sensitivity: 88,
+        specificity: 78,
+        lrp: 4.0,
+        lrn: 0.15,
+        role: "out",
+        roleLabel: "陰性で除外補助",
+        note: "単独陽性による確定ではなく、陰性時の除外に有用。後年のメタ解析では確実性が低い点に注意。",
+        reference: "Laslett et al. 2005; Stuber 2007"
+      },
+      {
+        id: "sij-laslett-5",
+        condition: "sij",
+        name: "Laslett 5項目クラスター（3/5以上陽性）",
+        detail: "4項目にGaenslenを追加",
+        target: "SIJ由来痛",
+        sensitivity: 91,
+        specificity: 87,
+        lrp: 7.0,
+        lrn: 0.1,
+        role: "both",
+        roleLabel: "両方向の補助",
+        note: "感度・特異度は良好だが、後年のメタ解析ではrule-in能力は限定的と評価されている。",
+        reference: "Laslett et al. 2003; Stuber 2007"
+      },
+      {
+        id: "sij-thigh-thrust",
+        condition: "sij",
+        name: "Thigh thrust（Posterior shear）",
+        detail: "",
+        target: "SIJ由来痛",
+        sensitivity: 88,
+        specificity: 69,
+        lrp: 2.84,
+        lrn: 0.17,
+        role: "out",
+        roleLabel: "陰性で除外補助",
+        note: "単独では偽陽性が多い。陰性は一定の除外材料になる。",
+        reference: "Laslett et al. 2005; Stuber 2007"
+      },
+      {
+        id: "sij-distraction",
+        condition: "sij",
+        name: "Distraction test",
+        detail: "",
+        target: "SIJ由来痛",
+        sensitivity: 60,
+        specificity: 81,
+        lrp: 3.16,
+        lrn: 0.49,
+        role: "both",
+        roleLabel: "両方向の補助",
+        note: "特異度は比較的高いが、単独確定には不足する。",
+        reference: "Laslett et al. 2005; Stuber 2007"
+      },
+      {
+        id: "sij-compression",
+        condition: "sij",
+        name: "Compression test",
+        detail: "",
+        target: "SIJ由来痛",
+        sensitivity: 69,
+        specificity: 69,
+        lrp: 2.23,
+        lrn: 0.45,
+        role: "both",
+        roleLabel: "両方向の補助",
+        note: "単独の診断力は小さく、クラスターの一部として解釈する。",
+        reference: "Laslett et al. 2005; Stuber 2007"
+      },
+      {
+        id: "sij-sacral-thrust",
+        condition: "sij",
+        name: "Sacral thrust",
+        detail: "",
+        target: "SIJ由来痛",
+        sensitivity: 63,
+        specificity: 75,
+        lrp: 2.52,
+        lrn: 0.49,
+        role: "both",
+        roleLabel: "両方向の補助",
+        note: "単独よりクラスターの一部として使用する。",
+        reference: "Laslett et al. 2005; Stuber 2007"
+      },
+      {
+        id: "sij-gaenslen",
+        condition: "sij",
+        name: "Gaenslen test",
+        detail: "",
+        target: "SIJ由来痛",
+        sensitivity: 53,
+        specificity: 71,
+        lrp: 1.83,
+        lrn: 0.66,
+        role: "weak",
+        roleLabel: "単独では弱い",
+        note: "左右や研究により値が変動する。単独診断には不向き。",
+        reference: "Laslett et al. 2005; Stuber 2007"
+      },
+      {
+        id: "facet-kemp-review",
+        condition: "facet",
+        name: "Kemp / Extension–rotation test",
+        detail: "系統的レビューでの代表値",
+        target: "腰椎椎間関節由来痛（診断ブロック基準）",
+        sensitivity: 50,
+        specificity: 67,
+        lrp: 1.52,
+        lrn: 0.75,
+        role: "weak",
+        roleLabel: "単独では弱い",
+        note: "研究間の幅が大きく、陽性・陰性とも決め手にならない。",
+        reference: "Stuber et al. 2014"
+      },
+      {
+        id: "facet-kemp-yamaguchi",
+        condition: "facet",
+        name: "Kemp sign",
+        detail: "Yamaguchi Low Back Pain Study",
+        target: "臨床分類上のfacet joint syndrome",
+        sensitivity: 70.6,
+        specificity: 86.1,
+        lrp: 5.08,
+        lrn: 0.34,
+        role: "in",
+        roleLabel: "陽性で確定補助",
+        note: "数値は高めだが、基準診断が二重診断ブロックではなく、検証バイアスに注意。",
+        reference: "Suzuki et al. 2016"
+      },
+      {
+        id: "facet-one-point",
+        condition: "facet",
+        name: "一点限局圧痛（One-point tenderness）",
+        detail: "",
+        target: "臨床分類上のfacet joint syndrome",
+        sensitivity: 57.4,
+        specificity: 93.7,
+        lrp: 9.11,
+        lrn: 0.45,
+        role: "in",
+        roleLabel: "陽性で確定補助",
+        note: "高特異度で陽性時は示唆的。ただし基準診断の限界から単独確定には使わない。",
+        reference: "Suzuki et al. 2016"
+      },
+      {
+        id: "facet-paraspinal",
+        condition: "facet",
+        name: "傍脊柱筋部の一点圧痛",
+        detail: "",
+        target: "臨床分類上のfacet joint syndrome",
+        sensitivity: 70.6,
+        specificity: 63.1,
+        lrp: 1.91,
+        lrn: 0.47,
+        role: "out",
+        roleLabel: "陰性で除外補助",
+        note: "診断力は限定的。",
+        reference: "Suzuki et al. 2016"
+      },
+      {
+        id: "disc-centralization",
+        condition: "disc",
+        name: "Centralization phenomenon",
+        detail: "反復運動で末梢症状が脊柱中央へ移動",
+        target: "椎間板性腰痛（discography基準）",
+        sensitivity: 40,
+        specificity: 87,
+        lrp: 3.08,
+        lrn: 0.69,
+        role: "in",
+        roleLabel: "陽性で確定補助",
+        note: "2023年レビューのpooled LR+は3.06、LR−は0.66。陰性だけでは除外できない。",
+        reference: "Laslett et al. 2005; Han et al. 2023"
+      },
+      {
+        id: "radicular-slr",
+        condition: "radicular",
+        name: "Straight Leg Raise（SLR）",
+        detail: "",
+        target: "腰椎椎間板ヘルニア・神経根障害",
+        sensitivity: 91,
+        specificity: 26,
+        lrp: 1.23,
+        lrn: 0.35,
+        role: "out",
+        roleLabel: "陰性で除外補助",
+        note: "高感度・低特異度。陰性は除外補助だが、陽性単独では確定できない。",
+        reference: "Deville et al. systematic review"
+      },
+      {
+        id: "radicular-crossed-slr",
+        condition: "radicular",
+        name: "Crossed SLR",
+        detail: "",
+        target: "腰椎椎間板ヘルニア・神経根障害",
+        sensitivity: 29,
+        specificity: 88,
+        lrp: 2.42,
+        lrn: 0.81,
+        role: "in",
+        roleLabel: "陽性で確定補助",
+        note: "低感度・高特異度。陽性は確定補助、陰性は除外に向かない。",
+        reference: "Deville et al. systematic review"
+      },
+      {
+        id: "instability-prone",
+        condition: "instability",
+        name: "Prone Instability Test",
+        detail: "",
+        target: "腰椎分節性不安定性・安定化運動反応性",
+        sensitivity: 71,
+        specificity: 57,
+        lrp: 1.65,
+        lrn: 0.51,
+        role: "weak",
+        roleLabel: "単独では弱い",
+        note: "基準が統一されておらず、病理解剖学的な確定診断には用いない。治療反応予測の補助所見。",
+        reference: "Cook et al.; Rabin et al."
+      },
+      {
+        id: "myofascial-paraspinal",
+        condition: "myofascial",
+        name: "傍脊柱部圧痛（PVN tenderness）",
+        detail: "",
+        target: "臨床分類上の筋・筋膜性腰痛",
+        sensitivity: 69.6,
+        specificity: 61.4,
+        lrp: 1.8,
+        lrn: 0.5,
+        role: "out",
+        roleLabel: "陰性で除外補助",
+        note: "単独診断力は弱く、他疾患除外後の補助所見。",
+        reference: "Suzuki et al. 2016"
+      }
+    ];
+
+    const state = {
+      conditionId: "sij",
+      testId: "sij-laslett-4",
+      positive: true
+    };
+
+    const elements = {};
+
+    function formatNumber(value) {
+      return Number.isInteger(value) ? String(value) : value.toFixed(1);
+    }
+
+    function clamp(value, minimum, maximum) {
+      return Math.min(maximum, Math.max(minimum, value));
+    }
+
+    function postProbability(pretestPercent, likelihoodRatio) {
+      const probability = pretestPercent / 100;
+      const pretestOdds = probability / (1 - probability);
+      const posttestOdds = pretestOdds * likelihoodRatio;
+      return (100 * posttestOdds) / (1 + posttestOdds);
+    }
+
+    function logit(probability) {
+      return Math.log(probability / (1 - probability));
+    }
+
+    function selectedCondition() {
+      return conditions.find((condition) => condition.id === state.conditionId);
+    }
+
+    function visibleTests() {
+      return tests.filter((test) => test.condition === state.conditionId);
+    }
+
+    function selectedTest() {
+      if (state.testId === "custom") {
+        return {
+          id: "custom",
+          name: elements.customTestName.value.trim() || "任意の検査",
+          lrp: clamp(Number(elements.customLrp.value) || 1, 0.01, 1000),
+          lrn: clamp(Number(elements.customLrn.value) || 1, 0.01, 1000)
+        };
+      }
+      return tests.find((test) => test.id === state.testId) || visibleTests()[0];
+    }
+
+    function drawNomogram(pretestPercent, likelihoodRatio, posttestPercent) {
+      const svg = elements.faganSvg;
+      const width = 700;
+      const height = 440;
+      const top = 48;
+      const bottom = 398;
+      const columns = [120, 350, 580];
+      const minimumLogit = logit(0.01);
+      const maximumLogit = logit(0.99);
+      const probabilityY = (percent) => {
+        const chartPercent = clamp(percent, 1, 99);
+        const position = (logit(chartPercent / 100) - minimumLogit) / (maximumLogit - minimumLogit);
+        return bottom - position * (bottom - top);
+      };
+      const pretestY = probabilityY(pretestPercent);
+      const posttestY = probabilityY(posttestPercent);
+      const likelihoodY = (pretestY + posttestY) / 2;
+      const probabilityTicks = [1, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99];
+      const likelihoodTicks = [0.1, 0.2, 0.5, 1, 2, 5, 10];
+      const likelihoodYFor = (value) => {
+        const neutralY = probabilityY(50);
+        return (neutralY + probabilityY(postProbability(50, value))) / 2;
+      };
+      const parts = [
+        `<rect x="0" y="0" width="${width}" height="${height}" rx="12" fill="#fbfdff"/>`
+      ];
+
+      ["検査前確率", "尤度比", "検査後確率"].forEach((label, index) => {
+        parts.push(`<text x="${columns[index]}" y="27" text-anchor="middle" font-size="15" font-weight="700" fill="#172033">${label}</text>`);
+        parts.push(`<line x1="${columns[index]}" y1="${top}" x2="${columns[index]}" y2="${bottom}" stroke="#334155" stroke-width="2"/>`);
+      });
+
+      [0, 2].forEach((columnIndex) => {
+        probabilityTicks.forEach((tick) => {
+          const y = probabilityY(tick);
+          const anchor = columnIndex === 0 ? "end" : "start";
+          const textX = columnIndex === 0 ? columns[columnIndex] - 11 : columns[columnIndex] + 11;
+          parts.push(`<line x1="${columns[columnIndex] - 6}" y1="${y}" x2="${columns[columnIndex] + 6}" y2="${y}" stroke="#64748b"/>`);
+          parts.push(`<text x="${textX}" y="${y + 4}" text-anchor="${anchor}" font-size="11" fill="#475569">${tick}%</text>`);
+        });
+      });
+
+      likelihoodTicks.forEach((tick) => {
+        const y = likelihoodYFor(tick);
+        parts.push(`<line x1="${columns[1] - 6}" y1="${y}" x2="${columns[1] + 6}" y2="${y}" stroke="#64748b"/>`);
+        parts.push(`<text x="${columns[1] + 11}" y="${y + 4}" font-size="11" fill="#475569">${tick}</text>`);
+      });
+
+      parts.push(`<line x1="${columns[0]}" y1="${pretestY}" x2="${columns[2]}" y2="${posttestY}" stroke="#dc2626" stroke-width="3"/>`);
+      [
+        [columns[0], pretestY, "#1d4ed8"],
+        [columns[1], likelihoodY, "#7e22ce"],
+        [columns[2], posttestY, "#15803d"]
+      ].forEach(([x, y, color]) => {
+        parts.push(`<circle cx="${x}" cy="${y}" r="7" fill="${color}" stroke="#fff" stroke-width="2"/>`);
+      });
+
+      parts.push(`<text x="${columns[0]}" y="${Math.max(20, pretestY - 12)}" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">${pretestPercent.toFixed(1)}%</text>`);
+      parts.push(`<text x="${columns[1]}" y="${Math.max(20, likelihoodY - 12)}" text-anchor="middle" font-size="13" font-weight="700" fill="#7e22ce">LR ${likelihoodRatio.toFixed(2)}</text>`);
+      parts.push(`<text x="${columns[2]}" y="${Math.max(20, posttestY - 12)}" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">${posttestPercent.toFixed(1)}%</text>`);
+      svg.innerHTML = parts.join("");
+    }
+
+    function renderConditions() {
+      elements.conditionSelect.innerHTML = conditions
+        .map((condition) => `<option value="${condition.id}">${condition.label}</option>`)
+        .join("");
+      elements.conditionSelect.value = state.conditionId;
+    }
+
+    function renderTestOptions() {
+      const options = visibleTests()
+        .map((test) => `<option value="${test.id}">${test.name}</option>`)
+        .join("");
+      elements.testSelect.innerHTML = `${options}<option value="custom">任意のLRを入力</option>`;
+      if (!visibleTests().some((test) => test.id === state.testId)) {
+        state.testId = visibleTests()[0].id;
+      }
+      elements.testSelect.value = state.testId;
+      elements.customFields.hidden = state.testId !== "custom";
+    }
+
+    function renderTable() {
+      const condition = selectedCondition();
+      const currentTests = visibleTests();
+      elements.tableSummary.textContent = `${condition.label}：${currentTests.length}件。予測値の重複列は省き、現在の検査前確率は上の計算機で反映します。`;
+      elements.testTableBody.innerHTML = currentTests
+        .map((test) => `
+          <tr>
+            <td data-label="検査">
+              <span class="test-name">${test.name}</span>
+              ${test.detail ? `<span class="test-detail">${test.detail}</span>` : ""}
+            </td>
+            <td data-label="対象">${test.target}</td>
+            <td data-label="感度 / 特異度" class="number">${formatNumber(test.sensitivity)}% / ${formatNumber(test.specificity)}%</td>
+            <td data-label="LR+ / LR−" class="number">${test.lrp.toFixed(2)} / ${test.lrn.toFixed(2)}</td>
+            <td data-label="主な用途"><span class="badge badge-${test.role}">${test.roleLabel}</span></td>
+            <td data-label="解釈・出典">${test.note}<span class="test-detail">${test.reference}</span></td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function updateCalculator() {
+      const condition = selectedCondition();
+      const test = selectedTest();
+      const pretest = clamp(Number(elements.pretestNumber.value) || 1, 1, 99);
+      elements.pretestRange.value = String(pretest);
+      elements.pretestNumber.value = String(pretest);
+      elements.prevalenceHelp.textContent = condition.prevalenceText;
+      const likelihoodRatio = state.positive ? test.lrp : test.lrn;
+      const posttest = postProbability(pretest, likelihoodRatio);
+      elements.posttestProbability.textContent = `${posttest.toFixed(1)}%`;
+      elements.resultMeta.textContent = `${condition.label}・${test.name}・${state.positive ? "陽性" : "陰性"}・LR ${likelihoodRatio.toFixed(2)}`;
+      drawNomogram(pretest, likelihoodRatio, posttest);
+    }
+
+    function setPretest(value) {
+      const normalized = clamp(Number(value) || 1, 1, 99);
+      elements.pretestRange.value = String(normalized);
+      elements.pretestNumber.value = String(normalized);
+      updateCalculator();
+    }
+
+    function setResult(positive) {
+      state.positive = positive;
+      elements.positiveButton.setAttribute("aria-pressed", String(positive));
+      elements.negativeButton.setAttribute("aria-pressed", String(!positive));
+      updateCalculator();
+    }
+
+    function handleConditionChange() {
+      state.conditionId = elements.conditionSelect.value;
+      state.testId = visibleTests()[0].id;
+      renderTestOptions();
+      renderTable();
+      const defaultPrevalence = selectedCondition().prevalence.default;
+      setPretest(defaultPrevalence);
+    }
+
+    function cacheElements() {
+      [
+        "conditionSelect",
+        "testSelect",
+        "customFields",
+        "customTestName",
+        "customLrp",
+        "customLrn",
+        "positiveButton",
+        "negativeButton",
+        "pretestRange",
+        "pretestNumber",
+        "prevalenceHelp",
+        "posttestProbability",
+        "resultMeta",
+        "faganSvg",
+        "tableSummary",
+        "testTableBody",
+        "printButton"
+      ].forEach((id) => {
+        elements[id] = document.getElementById(id);
+      });
+    }
+
+    function bindEvents() {
+      elements.conditionSelect.addEventListener("change", handleConditionChange);
+      elements.testSelect.addEventListener("change", () => {
+        state.testId = elements.testSelect.value;
+        elements.customFields.hidden = state.testId !== "custom";
+        updateCalculator();
+      });
+      elements.pretestRange.addEventListener("input", (event) => setPretest(event.target.value));
+      elements.pretestNumber.addEventListener("input", (event) => setPretest(event.target.value));
+      elements.positiveButton.addEventListener("click", () => setResult(true));
+      elements.negativeButton.addEventListener("click", () => setResult(false));
+      elements.printButton.addEventListener("click", () => window.print());
+      [elements.customTestName, elements.customLrp, elements.customLrn].forEach((element) => {
+        element.addEventListener("input", updateCalculator);
+      });
+      document.querySelectorAll("[data-preset]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const value = selectedCondition().prevalence[button.dataset.preset];
+          setPretest(value);
+        });
+      });
+    }
+
+    function initialize() {
+      cacheElements();
+      renderConditions();
+      renderTestOptions();
+      renderTable();
+      bindEvents();
+      setPretest(selectedCondition().prevalence.default);
+    }
+
+    document.addEventListener("DOMContentLoaded", initialize);
+  </script>
+</body>
+</html>
